@@ -11,22 +11,6 @@ w = nw; h = nh;
 fn();
 });
 };
-const saStyle = document.createElement('style');
-document.head.appendChild(saStyle);
-const saRules = new Map();
-let saVer = 0;
-const setScrollAnim = (key, selector, prop, points, extra = null) => {
-if (!points) { saRules.delete(key); saStyle.textContent = [...saRules.values()].join('\n'); return; }
-const y0 = points[0][0], y1 = points[points.length - 1][0];
-const span = y1 - y0 || 1;
-const name = `sa-${key}-${++saVer}`;
-const kf = points.map(([y, v]) => `${(((y - y0) / span) * 100).toFixed(4)}%{${prop}:${v}}`).join('');
-const anim = extra ? `${extra.animation}, ${name} linear both` : `${name} linear both`;
-const timeline = extra ? 'auto, scroll(root block)' : 'scroll(root block)';
-const range = extra ? `normal, ${y0.toFixed(1)}px ${y1.toFixed(1)}px` : `${y0.toFixed(1)}px ${y1.toFixed(1)}px`;
-saRules.set(key, `@keyframes ${name}{${kf}}${selector}{animation:${anim};animation-timeline:${timeline};animation-range:${range}}`);
-saStyle.textContent = [...saRules.values()].join('\n');
-};
 const LOADER = { minFirst: 1800, minRepeat: 500, max: 4000, fade: 900 };
 const rootEl = document.documentElement;
 const loaderEl = document.querySelector('.loader');
@@ -121,7 +105,7 @@ loaderEl.remove();
 }
 const PHOTO_STEP = { early: 700, dur: 2700, stagger: 0.25 };
 const REVEAL = {
-titles: 'main .h1, main .h2, main .jz-intro__title',
+titles: 'main .h1, main .h2',
 parts: [
 '.breadcrumb', '.tabs', '.eyebrow', '.lead', 'p.small', '.note', '.chip-list', '.rule',
 '.btn-row', '.btn', '.signature',
@@ -137,7 +121,7 @@ parts: [
 order: {
 '#welcome': ['.h2, .eyebrow, .rule', '.lead', '.btn-row', { sel: '.welcome__photo', dur: 2000 }],
 '#live': ['.h2, .eyebrow, .sec-head .btn', { sel: '.live-card', early: 0 }],
-'#jazz': ['.jz-intro__title, .eyebrow, .rule, .jz-card'],
+'#jazz': ['.h2, .eyebrow', { sel: '.jz-card', early: 0 }],
 '#concept': ['.h2, .eyebrow, .rule', '.lead', { sel: '.concept-photos img', ...PHOTO_STEP, early: undefined, with: true }, '.link-arrow'],
 },
 orderSp: {
@@ -321,7 +305,7 @@ const io = new IntersectionObserver((entries) => {
 const seen = [];
 entries.forEach((en) => {
 if (!en.isIntersecting) return;
-const row = en.target.parentElement && en.target.parentElement.matches('.live-cards, .goods, .jz-track')
+const row = en.target.parentElement && en.target.parentElement.matches('.live-cards, .goods')
 ? [...en.target.parentElement.children].filter((c) => c.hasAttribute('data-reveal') && !c.classList.contains('is-inview'))
 : [en.target];
 row.forEach((el) => { io.unobserve(el); seen.push(el); });
@@ -430,12 +414,10 @@ wrap.appendChild(canvas);
 return { canvas, ctx: canvas.getContext('2d'), base, amp: base, stars: [] };
 });
 if (old) old.replaceWith(wrap); else el.appendChild(wrap);
-const pinSec = el.closest('.jz-pin') && el.closest('[data-hscroll]');
-return { el, layers, pinSec, anims: [], tl: tl && !reduceMotion.matches, range: '', alloc: false, seed: 5000 + i * 104729, visible: false, w: 0, h: 0, dpr: 1 };
+return { el, layers, tl: tl && !reduceMotion.matches, range: '', alloc: false, seed: 5000 + i * 104729, visible: false, w: 0, h: 0, dpr: 1 };
 });
 const measure = (s) => {
 if (!s.tl) return;
-if (s.pinSec && measurePinned(s)) return;
 const r = s.el.getBoundingClientRect();
 const top = r.top + window.scrollY;
 const from = Math.round(top - stableVH()), to = Math.round(top + r.height);
@@ -447,41 +429,6 @@ s.el.style.setProperty('--sky-s', `${from}px`);
 s.el.style.setProperty('--sky-e', `${to}px`);
 void s.el.offsetWidth;
 s.el.classList.add('is-tl');
-};
-const measurePinned = (s) => {
-const sec = s.pinSec;
-const pin = s.el.closest('.jz-pin');
-const travel = sec.classList.contains('is-hscroll') ? sec.offsetHeight - pin.offsetHeight : 0;
-if (travel <= 0) {
-if (s.anims.length) { s.anims.forEach((k) => setScrollAnim(k)); s.anims = []; }
-return false;
-}
-const vh = stableVH();
-const secTop = sec.getBoundingClientRect().top + window.scrollY;
-const pinStart = secTop - (parseFloat(getComputedStyle(pin).top) || 0);
-const pinEnd = pinStart + travel;
-const from = secTop - vh, to = secTop + s.el.offsetHeight;
-const key = `pin ${Math.round(from)} ${Math.round(to)} ${Math.round(travel)} ${s.layers.map((L) => L.amp.toFixed(1)).join(',')}`;
-if (key === s.range && s.anims.length) return true;
-s.range = key;
-const prog = (y) => {
-const yy = y < pinStart ? y : y < pinEnd ? pinStart : y - travel;
-return Math.min(1, Math.max(0, (yy - from) / (to - from)));
-};
-const ys = [from, pinStart, pinEnd, to + travel].sort((a, b) => a - b).filter((y, i, a) => i === 0 || y > a[i - 1]);
-const pts = (amp, fmt) => ys.map((y) => [y, fmt((-amp + 2 * amp * prog(y)).toFixed(1))]);
-s.el.classList.remove('is-tl');
-const id = s.el.dataset.sky || (s.el.dataset.sky = `p${state.indexOf(s)}`);
-s.anims = [];
-s.layers.forEach((L, li) => {
-L.canvas.dataset.sky = `${id}-${li}`;
-setScrollAnim(`${id}-${li}`, `[data-sky="${id}-${li}"]`, 'transform', pts(L.amp, (v) => `translate3d(0,${v}px,0)`));
-s.anims.push(`${id}-${li}`);
-});
-setScrollAnim(`${id}-neb`, `.night-sky[data-sky="${id}"]::before`, 'translate', pts(s.neb || 0, (v) => `0 ${v}px`),
-{ animation: 'nebulaBreath 24s ease-in-out infinite alternate' });
-s.anims.push(`${id}-neb`);
-return true;
 };
 const layout = (s) => {
 const w = s.el.clientWidth, h = s.el.clientHeight;
@@ -742,123 +689,6 @@ window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(
 window.addEventListener('resize', update);
 update();
 }
-document.querySelectorAll('[data-hscroll]').forEach((sec) => {
-const pin = sec.querySelector('.jz-pin');
-const viewport = sec.querySelector('[data-hscroll-viewport]');
-const track = sec.querySelector('[data-hscroll-track]');
-const bar = sec.querySelector('[data-hscroll-bar]');
-if (!pin || !viewport || !track || reduceMotion.matches) return;
-let dist = 0;
-let raf = 0;
-const JZ_IMG_MIN = 90;
-const BG_PIN_TOP = 0.07;
-const BG_PIN_BOTTOM = 0.84;
-const bg = pin.querySelector('.jz-bg');
-let bgTravel = 0;
-let bgPinY = 0;
-let bgNat = null;
-const sizeBg = () => {
-if (!bg || !bgNat || !sec.classList.contains('is-hscroll')) {
-if (bg) { bg.classList.remove('is-pan', 'is-narrow'); bg.style.width = bg.style.height = bg.style.transform = ''; }
-return;
-}
-const W = pin.clientWidth, H = pin.clientHeight;
-const s = H / ((BG_PIN_BOTTOM - BG_PIN_TOP) * bgNat.h);
-const w = bgNat.w * s, h = bgNat.h * s;
-bg.style.width = `${w.toFixed(1)}px`;
-bg.style.height = `${h.toFixed(1)}px`;
-bg.classList.add('is-pan');
-bg.classList.toggle('is-narrow', w < W);
-bgTravel = h - H;
-bgPinY = -BG_PIN_TOP * h;
-};
-if (bg) {
-const m = /url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(bg).backgroundImage);
-if (m) {
-const im = new Image();
-im.onload = () => { bgNat = { w: im.naturalWidth, h: im.naturalHeight }; sizeBg(); setBgAnim(); update(); };
-im.src = m[1];
-}
-}
-const bgRange = () => {
-const secTop = sec.getBoundingClientRect().top + window.scrollY;
-const pinStart = secTop - (parseFloat(getComputedStyle(pin).top) || 0);
-const hold = Math.max(0, sec.offsetHeight - pin.offsetHeight);
-return { from: secTop - stableVH(), to: secTop + pin.offsetHeight, pinStart, pinEnd: pinStart + hold, hold };
-};
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const bgY = (y, r = bgRange()) => {
-const yy = y === undefined ? window.scrollY : y;
-if (yy < r.pinStart) return -bgTravel + (bgPinY + bgTravel) * clamp01((yy - r.from) / (r.pinStart - r.from));
-if (yy < r.pinEnd) return bgPinY;
-return bgPinY * (1 - clamp01((yy - r.pinEnd) / (r.to + r.hold - r.pinEnd)));
-};
-let bgAnim = false;
-let bgKey = '';
-const bgTl = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
-const setBgAnim = () => {
-if (!bg || !bg.classList.contains('is-pan') || !bgTl) {
-if (bgAnim) { setScrollAnim('jzbg'); bgAnim = false; bgKey = ''; }
-return;
-}
-const r = bgRange();
-const key = `${Math.round(r.from)} ${Math.round(r.to)} ${Math.round(r.hold)} ${bgTravel.toFixed(1)} ${bgPinY.toFixed(1)}`;
-if (key === bgKey) return;
-bgKey = key;
-const ys = [r.from, r.pinStart, r.pinEnd, r.to + r.hold].sort((a, b) => a - b).filter((y, i, a) => i === 0 || y > a[i - 1]);
-bg.dataset.sky = 'jzbg';
-bg.style.transform = '';
-setScrollAnim('jzbg', '.jz-bg[data-sky="jzbg"]', 'transform', ys.map((y) => [y, `translate3d(-50%,${bgY(y, r).toFixed(1)}px,0)`]));
-bgAnim = true;
-};
-const update = () => {
-raf = 0;
-if (!sec.classList.contains('is-hscroll')) return;
-const stickyTop = parseFloat(getComputedStyle(pin).top) || 0;
-const p = Math.min(1, Math.max(0, (stickyTop - sec.getBoundingClientRect().top) / dist));
-track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px, 0, 0)`;
-if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
-if (bg && bg.classList.contains('is-pan') && !bgAnim) {
-bg.style.transform = `translate3d(-50%, ${bgY().toFixed(1)}px, 0)`;
-}
-};
-const measure = () => {
-sec.classList.add('is-hscroll');
-sec.classList.remove('is-fit');
-viewport.scrollLeft = 0;
-dist = track.scrollWidth - viewport.clientWidth;
-const inner = pin.querySelector('.jz-pin__inner');
-let over = inner ? inner.scrollHeight - pin.clientHeight : 0;
-if (dist > 0 && over > 1) {
-const img = track.querySelector('.jz-card__img img');
-const want = img ? Math.floor(img.offsetHeight - over - 2) : 0;
-if (want >= JZ_IMG_MIN) {
-sec.style.setProperty('--jz-img-max', `${want}px`);
-sec.classList.add('is-fit');
-over = inner.scrollHeight - pin.clientHeight;
-}
-}
-const fits = over <= 1;
-if (dist <= 0 || !fits) {
-sec.classList.remove('is-hscroll');
-sec.style.height = '';
-track.style.transform = '';
-sizeBg();
-setBgAnim();
-return;
-}
-sec.style.height = `${pin.offsetHeight + dist}px`;
-sizeBg();
-setBgAnim();
-update();
-};
-new ResizeObserver(() => setBgAnim()).observe(document.body);
-const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-window.addEventListener('scroll', onScroll, { passive: true });
-new ResizeObserver(measure).observe(viewport);
-window.addEventListener('resize', measure);
-measure();
-});
 const HERO_PLAY_RATIO = 0.6;
 const HERO_FADE = 1.2;
 const heroMedia = document.querySelector('[data-hero-videos]');
