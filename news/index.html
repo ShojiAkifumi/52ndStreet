@@ -70,8 +70,6 @@
         <button type="button" class="chip" data-filter="event" aria-pressed="false">イベント</button>
         <button type="button" class="chip" data-filter="shop" aria-pressed="false">お店から</button>
       </div>
-      <div class="stack-xs news-years"><span class="small">年別</span><a href="#y2026">2026</a><a href="#y2025">2025</a><a href="#y2024">2024</a></div>
-      <div class="box box--s box--navy"><span class="text">今月の営業カレンダー</span><p class="small">休業日・イベント日を月表示（Googleカレンダー連携も可）</p><a href="#calendar" class="link-arrow link-arrow--s">カレンダーを見る</a></div>
     </aside>
     <div>
       <h2 class="visually-hidden" id="y2026">2026年のお知らせ</h2>
@@ -92,6 +90,26 @@
         <a href="#p3">3</a>
       </nav>
     </div>
+  </div>
+</section>
+
+<!-- 営業カレンダー：data-cal-id に Google カレンダーの ID を入れると予定を表示します（ID が空のあいだは仮の予定。読み込めないときは非表示）。
+     data-cal-closed は毎週の定休日（0=日 1=月 … 6=土。複数は「0,1」） -->
+<section class="section section--md bg-navy" id="calendar" data-cal-only hidden>
+  <div class="wrap stack-l" data-cal-month data-cal-id="" data-cal-sample="../assets/calendar/sample.json" data-cal-key="AIzaSyDd0_wGFcyHLf4bE7A4UD5gGUCyAUVe8uc" data-cal-closed="1">
+    <div class="toolbar">
+      <h2 class="h2">営業カレンダー</h2>
+      <div class="month" data-cal-nav>
+        <button type="button" class="icon-btn" aria-label="前の月" data-cal-prev hidden>‹</button>
+        <span class="month__label"></span>
+        <button type="button" class="icon-btn" aria-label="次の月" data-cal-next hidden>›</button>
+      </div>
+    </div>
+    <table class="cal">
+      <thead><tr><th scope="col">日</th><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <ul class="cal-list" data-cal-list></ul>
   </div>
 </section>
 </main>

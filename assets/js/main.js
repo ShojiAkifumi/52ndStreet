@@ -933,7 +933,6 @@
   document.querySelectorAll('[data-filter-group]').forEach((group) => {
     const target = document.getElementById(group.dataset.filterGroup);
     if (!target) return;
-    const items = [...target.querySelectorAll('[data-cat]')];
     const empty = target.querySelector('[data-empty]');
     const buttons = [...group.querySelectorAll('button[data-filter]')];
     buttons.forEach((btn) => {
@@ -946,7 +945,7 @@
           b.setAttribute('aria-pressed', String(on));
         });
         let shown = 0;
-        items.forEach((it) => {
+        target.querySelectorAll('[data-cat]').forEach((it) => {
           const match = key === 'all' || it.dataset.cat.split(' ').includes(key);
           it.hidden = !match;
           if (match) { if (shown < 12) fadeUp(it, shown * 40); shown++; } // 表示された項目を順にふわっと
@@ -954,6 +953,8 @@
         if (empty) { empty.hidden = shown > 0; if (!empty.hidden) fadeUp(empty); }
       });
     });
+    // 一覧の中身が入れ替わったら（Google カレンダーの月送り）、選んでいる絞り込みをかけ直す
+    target.addEventListener('list:updated', () => buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.click());
   });
 
   /* ---------- クリックで開閉する部分の高さアニメーション（共通） ----------
@@ -1446,6 +1447,213 @@
     } catch (e) {
       console.warn('過去のライブ：YouTube から取得できませんでした', e);
     }
+  });
+
+  /* ---------- Google カレンダー（ライブスケジュール・営業カレンダー） ----------
+     data-cal-id="カレンダーID" data-cal-key="APIキー" の両方が入っていれば、Google カレンダーの予定を表示する。
+     data-cal-id が空のあいだは、data-cal-sample の仮の予定（assets/calendar/sample.json）を表示する。
+     ・live/index.html の data-cal-live  … 予定を公演の一覧として月ごとに表示
+     ・news/index.html の data-cal-month … 休業日・イベント日を月表示
+     読み込み失敗のときは、HTML に書いてある内容のまま。予定の書き方は README.md を参照 */
+  const CAL_RANGE = 12; // 前後に移動できる月数
+  const CAL_TYPES = { closed: '休業', disco: 'Disco Night', premium: 'Premium Friday', live: 'ライブ' };
+  const CAL_WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const calToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 日本時間の今日
+  const calAdd = (ymd, days) => new Date(Date.parse(`${ymd}T00:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
+  const calDow = (ymd) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
+  const calMonth = (offset) => { // 今月から offset か月後の「YYYY-MM」
+    const [y, m] = calToday().split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1 + offset, 1)).toISOString().slice(0, 7);
+  };
+  const calUrl = (v) => { try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
+  const calEl = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  };
+  // 数字（時刻・金額）だけ明朝体にして入れる
+  const calNum = (node, text) => {
+    text.split(/(\d[\d,:〜~–-]*円?)/).forEach((t) => { if (t) node.append(/^\d/.test(t) ? calEl('span', 'n-m', t) : t); });
+    return node;
+  };
+  // 説明欄（Google カレンダーは HTML で返すことがある）を行ごとの文字にする
+  const calLines = (html) => {
+    const doc = new DOMParser().parseFromString(html.replace(/\r?\n/g, '<br>'), 'text/html');
+    doc.querySelectorAll('a[href]').forEach((a) => { if (!/^https?:/.test(a.textContent.trim())) a.append(` ${a.getAttribute('href')}`); });
+    doc.querySelectorAll('br').forEach((n) => n.replaceWith('\n'));
+    doc.querySelectorAll('p, div, li').forEach((n) => n.append('\n'));
+    return doc.body.textContent.split('\n').map((l) => l.trim()).filter(Boolean);
+  };
+  const calParse = (ev) => {
+    const allDay = !!ev.start.date;
+    const start = allDay ? ev.start.date : ev.start.dateTime.slice(0, 10);
+    const o = { title: ev.summary, start, end: allDay ? calAdd(ev.end.date, -1) : start, prices: [], text: [], type: '', image: '', ticket: '', label: '', time: '' };
+    if (!allDay) o.time = `${ev.start.dateTime.slice(11, 16)}〜${ev.end.dateTime.slice(11, 16)}`;
+    calLines(ev.description || '').forEach((line) => {
+      const m = line.match(/^(種別|時間|料金|画像|チケット|ラベル)\s*[:：]\s*(.+)$/);
+      if (!m) { o.text.push(line); return; }
+      const v = m[2].trim();
+      if (m[1] === '料金') o.prices.push(v);
+      else o[{ 種別: 'type', 時間: 'time', 画像: 'image', チケット: 'ticket', ラベル: 'label' }[m[1]]] = v;
+    });
+    // 種別：説明欄の「種別」があればそれを、なければタイトルから判断する
+    const kind = o.type || o.title;
+    o.type = /休業|定休|休み|貸切/.test(kind) ? 'closed' : /disco|ディスコ/i.test(kind) ? 'disco' : /premium|プレミアム/i.test(kind) ? 'premium' : 'live';
+    return o;
+  };
+  const calReady = (box) => (box.dataset.calId && box.dataset.calKey) || box.dataset.calSample;
+  const calCache = new Map(); // 一度見た月は取り直さない
+  const calLoad = (box, ym) => {
+    if (!calCache.has(ym)) {
+      const [y, m] = ym.split('-').map(Number);
+      const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
+      const q = new URLSearchParams({
+        key: box.dataset.calKey, timeMin: `${ym}-01T00:00:00+09:00`, timeMax: `${next}-01T00:00:00+09:00`,
+        timeZone: 'Asia/Tokyo', singleEvents: 'true', orderBy: 'startTime', maxResults: '250',
+        fields: 'accessRole,items(summary,description,start,end,status)',
+      });
+      const url = box.dataset.calId ? `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(box.dataset.calId)}/events?${q}` : box.dataset.calSample;
+      calCache.set(ym, fetch(url)
+        .then((res) => { if (!res.ok) throw new Error(`Calendar API ${res.status}`); return res.json(); })
+        .then((data) => {
+          // 公開設定が「予定あり／なし」だけだとタイトルが読めない → HTML の内容のままにする
+          if (data.accessRole === 'freeBusyReader') throw new Error('カレンダーの公開設定が「予定の表示（すべての予定の詳細）」になっていません');
+          return data;
+        })
+        .then((data) => (data.items || []).filter((e) => e.status !== 'cancelled' && e.summary && e.start && e.end).map(calParse)
+          .filter((e) => e.start.slice(0, 7) <= ym && e.end.slice(0, 7) >= ym)) // 仮の予定は全部の月が入っているので、この月の分だけにする
+
+        .catch((e) => { calCache.delete(ym); throw e; }));
+    }
+    return calCache.get(ym);
+  };
+  // 月送り：render(月, 予定) を呼ぶ。最初の月が読めたときだけ onReady で表示を切り替える
+  const calPager = async (box, nav, render, onReady) => {
+    const [prev, next] = ['prev', 'next'].map((k) => nav.querySelector(`[data-cal-${k}]`));
+    const label = nav.querySelector('.month__label');
+    let offset = 0, token = 0;
+    const show = async (to) => {
+      const my = ++token;
+      const ym = calMonth(to);
+      const events = await calLoad(box, ym);
+      if (my !== token) return; // 続けて押されたときは最後の月だけ表示する
+      offset = to;
+      label.textContent = ym.replace('-', '.');
+      prev.disabled = offset <= -CAL_RANGE;
+      next.disabled = offset >= CAL_RANGE;
+      render(ym, events);
+    };
+    const move = (d) => show(offset + d).catch((e) => {
+      console.warn('Google カレンダーから取得できませんでした', e);
+      label.textContent = '読込エラー';
+    });
+    try {
+      await show(0);
+    } catch (e) {
+      console.warn('Google カレンダーから取得できませんでした', e);
+      return;
+    }
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    label.setAttribute('aria-live', 'polite');
+    prev.hidden = next.hidden = false;
+    if (onReady) onReady();
+  };
+
+  // 公演の一覧（live/index.html に書いてある .live-item と同じ形）
+  const calImages = new URL('../images/', document.querySelector('script[src*="main.js"]').src).href;
+  const calImage = (ev) => {
+    const img = calEl('img', 'live-item__img media ar-4-5');
+    const none = () => { img.onerror = null; img.classList.add('live-item__img--none'); img.src = `${calImages}logo-white.png`; img.alt = ''; };
+    Object.assign(img, { width: 220, height: 275, loading: 'lazy', alt: `${ev.title}のフライヤー` });
+    const drive = /drive\.google\.com/.test(ev.image) && ev.image.match(/(?:\/d\/|[?&]id=)([\w-]+)/);
+    if (drive) {
+      img.onerror = () => { img.onerror = none; img.src = driveThumb(drive[1], 600); };
+      img.src = driveImg(drive[1], 600);
+    } else {
+      const src = calUrl(ev.image) || (/^[\w.-]+\.(jpe?g|png|webp)$/i.test(ev.image) ? calImages + ev.image : '');
+      if (!src) { none(); return img; }
+      img.onerror = none;
+      img.src = src;
+    }
+    return img;
+  };
+  const calLiveItem = (ev) => {
+    const item = calEl('article', 'live-item');
+    item.dataset.cat = ev.type + (ev.prices.some((p) => p.includes('学生')) ? ' student' : '');
+    const date = calEl('div', 'live-item__date');
+    date.append(calEl('span', 'date date--l', `${+ev.start.slice(5, 7)}.${+ev.start.slice(8)}`), calEl('span', 'small', CAL_WEEK[calDow(ev.start)]));
+    const body = calEl('div', 'stack-s');
+    const past = ev.end < calToday();
+    const label = past ? '終了しました' : ev.label;
+    if (label) body.append(calEl('span', 'chip self-start', label));
+    body.append(calEl('h3', 'title', ev.title));
+    ev.text.forEach((t) => body.append(calEl('p', 'small', t)));
+    if (ev.time) body.append(calNum(calEl('p', 'small'), ev.time));
+    const price = calEl('div', 'live-item__price');
+    ev.prices.forEach((p) => price.append(calNum(calEl('p', p.startsWith('当日') ? 'small' : ''), p)));
+    const ticket = calUrl(ev.ticket);
+    if (ticket && !past) {
+      const a = calEl('a', 'btn btn-gold', 'チケット購入');
+      Object.assign(a, { href: ticket, target: '_blank', rel: 'noopener' });
+      price.append(a);
+    }
+    item.append(date, calImage(ev), body, price);
+    return item;
+  };
+  document.querySelectorAll('[data-cal-live]').forEach((list) => {
+    if (!calReady(list)) return;
+    const empty = list.querySelector('[data-empty]');
+    calPager(list, document.querySelector('[data-cal-nav="live"]'), (ym, events) => {
+      list.replaceChildren(...events.filter((e) => e.type !== 'closed').map(calLiveItem), empty);
+      list.dispatchEvent(new Event('list:updated')); // 選んでいる絞り込みをかけ直す
+    });
+  });
+
+  // 営業カレンダー（月表示）。data-cal-closed … 毎週の定休日（0=日 … 6=土、複数は「0,1」）
+  document.querySelectorAll('[data-cal-month]').forEach((box) => {
+    if (!calReady(box)) return;
+    const regular = (box.dataset.calClosed || '').split(',').filter(Boolean).map(Number);
+    calPager(box, box.querySelector('[data-cal-nav]'), (ym, events) => {
+      const first = `${ym}-01`;
+      const today = calToday();
+      const rows = [];
+      for (let d = calAdd(first, -calDow(first)); d.slice(0, 7) <= ym; d = calAdd(d, 7)) {
+        const tr = calEl('tr');
+        for (let i = 0; i < 7; i++) {
+          const day = calAdd(d, i);
+          const td = calEl('td');
+          tr.append(td);
+          if (day.slice(0, 7) !== ym) continue;
+          td.append(calEl('span', 'cal__day', String(+day.slice(8))));
+          if (day === today) { td.classList.add('is-today'); td.setAttribute('aria-current', 'date'); }
+          const todays = events.filter((e) => e.start <= day && day <= e.end);
+          // 定休日でも、イベントやライブがあれば「定休日」は出さない
+          if (!todays.length && regular.includes(i)) todays.push({ type: 'closed', title: '定休日' });
+          if (todays.some((e) => e.type === 'closed')) td.classList.add('is-closed');
+          todays.forEach((e) => {
+            const tag = calEl(e.type === 'closed' ? 'span' : 'a', `cal__ev cal__ev--${e.type === 'closed' ? 'closed' : 'live'}`);
+            if (e.type !== 'closed') tag.href = '../live/#schedule';
+            tag.title = e.title;
+            // スマホでは短い表示（.cal__short）に切り替え、くわしくは下の一覧で見せる
+            tag.append(calEl('span', 'cal__full', e.title), calEl('span', 'cal__short', e.type === 'closed' ? '休' : '♪'));
+            td.append(tag);
+          });
+        }
+        rows.push(tr);
+      }
+      box.querySelector('tbody').replaceChildren(...rows);
+      box.querySelector('[data-cal-list]').replaceChildren(...events.map((e) => {
+        const md = (s) => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+        const li = calEl('li');
+        li.append(calEl('span', 'n-m', md(e.start) + (e.end > e.start ? `〜${md(e.end)}` : '')), calEl('span', e.type === 'closed' ? 'tag-strong' : 'tag', CAL_TYPES[e.type]), calEl('span', '', e.title));
+        return li;
+      }));
+    }, () => {
+      document.querySelectorAll('[data-cal-only]').forEach((n) => { n.hidden = false; });
+      if (location.hash === '#calendar') document.getElementById('calendar').scrollIntoView();
+    });
   });
 
   /* ---------- 写真の拡大表示（ライトボックス） ---------- */

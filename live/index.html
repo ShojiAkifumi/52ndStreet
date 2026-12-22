@@ -166,15 +166,24 @@
               <button type="button" class="chip" data-filter="premium" aria-pressed="false">Premium Friday</button>
               <button type="button" class="chip" data-filter="student" aria-pressed="false">学生割あり</button>
             </div>
-            <!-- TODO: 月送りはCMS導入時に実装（現在は当月表示のみ） -->
-            <div class="month">
-              <a href="#schedule" class="icon-btn" aria-label="前の月">‹</a>
+            <!-- 前の月・次の月は、Google カレンダーが読み込めたときだけ表示（main.js） -->
+            <div class="month" data-cal-nav="live">
+              <button type="button" class="icon-btn" aria-label="前の月" data-cal-prev hidden>‹</button>
               <span class="month__label">2026.11</span>
-              <a href="#schedule" class="icon-btn" aria-label="次の月">›</a>
+              <button type="button" class="icon-btn" aria-label="次の月" data-cal-next hidden>›</button>
             </div>
           </div>
 
-          <div class="live-list" id="live-list">
+          <!-- data-cal-id に Google カレンダーの ID を入れると、予定を自動で表示します（予定の書き方は README.md）。
+               ID が空のあいだは data-cal-sample の仮の予定を表示し、読み込めないときは下に書いてある公演をそのまま表示します -->
+          <div
+            class="live-list"
+            id="live-list"
+            data-cal-live
+            data-cal-id=""
+            data-cal-sample="../assets/calendar/sample.json"
+            data-cal-key="AIzaSyDd0_wGFcyHLf4bE7A4UD5gGUCyAUVe8uc"
+          >
             <article class="live-item" data-cat="live student">
               <div class="live-item__date"><span class="date date--l">11.15</span><span class="small">SUN</span></div>
               <img

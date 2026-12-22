@@ -1,0 +1,113 @@
+{
+  "items": [
+    {
+      "summary": "臨時休業",
+      "start": {
+        "date": "2026-11-03"
+      },
+      "end": {
+        "date": "2026-11-05"
+      }
+    },
+    {
+      "summary": "小林陽一 モンクストリオ feat.太田寛二",
+      "description": "ラベル: 当店主催\n時間: 開場 17:00／1st 18:00／2nd 20:20（入替なし）\n料金: 前売 一般 5,500円\n料金: 前売 学生 4,000円\n料金: 当日 一般 6,500円／学生 5,000円\n画像: flyer-kobayashi-monks-trio.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\nバップピアノの第一人者・太田寛二をフィーチャーし、古き良きアメリカのジャズスタンダードを北峯ムツミのヴォーカルで。",
+      "start": {
+        "dateTime": "2026-11-15T17:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2026-11-15T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "Premium Friday Night",
+      "description": "ラベル: 毎月最終金曜\n時間: 開場 19:00／1st 19:30／2nd 20:30\n料金: ミュージックチャージ 1,100円\n画像: flyer-premium-friday.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n当店スタッフによるミニライブ。ジャズスタンダードからシティーポップまで、往年の名曲をジャズアレンジで。ジャズ初心者・非会員の方も。",
+      "start": {
+        "dateTime": "2026-11-27T19:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2026-11-27T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "KUMEGAWA Disco Night",
+      "description": "ラベル: 毎月第4土曜\n時間: 18:00〜22:00（L.O. 21:45）\n料金: 前売 1,480円／当日 1,980円\n料金: 市民割（アインPay）1,480円\n料金: 高校生以下・小中学校教員 無料\n画像: flyer-disco-night.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n会員以外の方も予約不要。踊りやすい服装でどうぞ（ミュージックチャージ・サービス料無料）。",
+      "start": {
+        "dateTime": "2026-11-28T18:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2026-11-28T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "高原かな with 原田上総 SOD Trio 〜 Bluesy and Soulful Night 〜 Vol.2",
+      "description": "ラベル: 当店主催\n時間: 開場 18:00／1st 19:00／2nd 20:20\n料金: 前売 一般 5,500円\n料金: 前売 学生 4,000円\n画像: flyer-takahara-sod-trio.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n満員御礼の7月公演に続き再登場。ブルースフィーリングたっぷりのソウルフルなジャズを。",
+      "start": {
+        "dateTime": "2026-12-19T18:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2026-12-19T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "Premium Friday Night",
+      "description": "ラベル: 毎月最終金曜\n時間: 開場 19:00／1st 19:30／2nd 20:30\n料金: ミュージックチャージ 1,100円\n画像: flyer-premium-friday.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n当店スタッフによるミニライブ。ジャズスタンダードからシティーポップまで、往年の名曲をジャズアレンジで。ジャズ初心者・非会員の方も。",
+      "start": {
+        "dateTime": "2026-12-25T19:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2026-12-25T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "KUMEGAWA Disco Night",
+      "description": "ラベル: 毎月第4土曜\n時間: 18:00〜22:00（L.O. 21:45）\n料金: 前売 1,480円／当日 1,980円\n料金: 市民割（アインPay）1,480円\n料金: 高校生以下・小中学校教員 無料\n画像: flyer-disco-night.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n会員以外の方も予約不要。踊りやすい服装でどうぞ（ミュージックチャージ・サービス料無料）。",
+      "start": {
+        "dateTime": "2026-12-26T18:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2026-12-26T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "KUMEGAWA Disco Night",
+      "description": "ラベル: 毎月第4土曜\n時間: 18:00〜22:00（L.O. 21:45）\n料金: 前売 1,480円／当日 1,980円\n料金: 市民割（アインPay）1,480円\n料金: 高校生以下・小中学校教員 無料\n画像: flyer-disco-night.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n会員以外の方も予約不要。踊りやすい服装でどうぞ（ミュージックチャージ・サービス料無料）。",
+      "start": {
+        "dateTime": "2027-01-23T18:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2027-01-23T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "Premium Friday Night",
+      "description": "ラベル: 毎月最終金曜\n時間: 開場 19:00／1st 19:30／2nd 20:30\n料金: ミュージックチャージ 1,100円\n画像: flyer-premium-friday.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n当店スタッフによるミニライブ。ジャズスタンダードからシティーポップまで、往年の名曲をジャズアレンジで。ジャズ初心者・非会員の方も。",
+      "start": {
+        "dateTime": "2027-01-29T19:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2027-01-29T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "Premium Friday Night",
+      "description": "ラベル: 毎月最終金曜\n時間: 開場 19:00／1st 19:30／2nd 20:30\n料金: ミュージックチャージ 1,100円\n画像: flyer-premium-friday.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n当店スタッフによるミニライブ。ジャズスタンダードからシティーポップまで、往年の名曲をジャズアレンジで。ジャズ初心者・非会員の方も。",
+      "start": {
+        "dateTime": "2027-02-26T19:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2027-02-26T22:00:00+09:00"
+      }
+    },
+    {
+      "summary": "KUMEGAWA Disco Night",
+      "description": "ラベル: 毎月第4土曜\n時間: 18:00〜22:00（L.O. 21:45）\n料金: 前売 1,480円／当日 1,980円\n料金: 市民割（アインPay）1,480円\n料金: 高校生以下・小中学校教員 無料\n画像: flyer-disco-night.jpg\nチケット: https://www.ticketpay.jp/search/?keyword=52%E7%95%AA%E8%A1%97\n会員以外の方も予約不要。踊りやすい服装でどうぞ（ミュージックチャージ・サービス料無料）。",
+      "start": {
+        "dateTime": "2027-02-27T18:00:00+09:00"
+      },
+      "end": {
+        "dateTime": "2027-02-27T22:00:00+09:00"
+      }
+    }
+  ]
+}

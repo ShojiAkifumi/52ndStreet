@@ -916,6 +916,31 @@ body.is-drawer-open { overflow: hidden; }
   .live-item__price { grid-column: 2; min-width: 0; }
 }
 
+.live-item__img--none { object-fit: contain; padding: 24px; background: var(--c-card-2); } /* フライヤーがない公演 */
+.icon-btn[hidden] { display: none; }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+
+/* 営業カレンダー（お知らせ） */
+.cal { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.cal th { padding: 10px 0; font-size: 14px; font-weight: 500; color: var(--c-text-3); text-align: center; }
+.cal td { height: 104px; padding: 8px; vertical-align: top; border: 1px solid var(--c-line); }
+.cal td.is-closed { background: rgba(11, 11, 14, .5); }
+.cal td.is-today { box-shadow: inset 0 0 0 2px var(--c-gold); }
+.cal__day { display: block; font-family: var(--f-min); font-size: 17px; line-height: 1.4; }
+.cal__ev { display: block; margin-top: 4px; padding: 3px 6px; font-size: 12px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.cal__ev--closed { background: var(--c-text); color: var(--c-black); }
+.cal__ev--live { border: 1px solid var(--c-line-3); color: var(--c-gold); }
+.cal__short, .cal-list { display: none; }
+@media (max-width: 700px) {
+  .cal td { height: 64px; padding: 4px; text-align: center; }
+  .cal__day { font-size: 15px; }
+  .cal__ev { padding: 1px 0; }
+  .cal__full { display: none; }
+  .cal__short { display: inline; }
+  .cal-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .cal-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
+}
+
 /* 料金・会員 */
 .plan { background: var(--c-black); padding: 36px; display: flex; flex-direction: column; gap: 16px; border: 1px solid rgba(203, 178, 124, .4); }
 .plan__name { font-family: var(--f-min); font-weight: 500; font-size: 26px; }
@@ -988,7 +1013,6 @@ body.is-drawer-open { overflow: hidden; }
 /* お知らせ */
 .news-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 56px; align-items: start; }
 .news-side { display: flex; flex-direction: column; gap: 20px; position: sticky; top: calc(var(--header-h) + 24px); }
-.news-years a { font-size: 14px; }
 .news-list { border-bottom: 1px solid var(--c-line); }
 .news-item {
   display: flex; gap: 12px 24px; align-items: baseline; flex-wrap: wrap;
