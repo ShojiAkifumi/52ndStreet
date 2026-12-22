@@ -440,6 +440,9 @@
     nebulaShift: 800, // 星雲
     refRange: 1100, // 上の幅の基準になる通過距離（px）。下層ページのヘッダー（画面800px＋ヘッダー約300px）に合わせる
     layers: 3, // 奥行きの段数（canvas の枚数。少ないほど軽い）
+    // セクションの高さが画面のこの倍数を超えたら（会員規約など）、星空を画面1枚分の大きさにして画面に固定する（.is-tall）。
+    // セクション全体の大きさで canvas を作ると、高さが1万px を超えてページが固まるため
+    tallRatio: 2,
     // 色：白・シャンパンゴールド・淡い青（出現比率つき）
     colors: [[255, 252, 244, 0.62], [232, 214, 168, 0.24], [190, 205, 255, 0.14]],
   };
@@ -501,7 +504,7 @@
         return { canvas, ctx: canvas.getContext('2d'), base, amp: base, stars: [] };
       });
       if (old) old.replaceWith(wrap); else el.appendChild(wrap);
-      return { el, layers, tl: tl && !reduceMotion.matches, range: '', alloc: false, seed: 5000 + i * 104729, visible: false, w: 0, h: 0, dpr: 1 };
+      return { el, wrap, layers, tall: false, tl: tl && !reduceMotion.matches, range: '', alloc: false, seed: 5000 + i * 104729, visible: false, w: 0, h: 0, dpr: 1 };
     });
 
     // スクロール連動の区間：セクションが画面の下端に入る位置 → 上端から抜ける位置（ページのスクロール量）
@@ -522,8 +525,11 @@
     };
 
     const layout = (s) => {
-      const w = s.el.clientWidth, h = s.el.clientHeight;
-      if (!w || !h) return;
+      const w = s.el.clientWidth, secH = s.el.clientHeight;
+      if (!w || !secH) return;
+      s.tall = secH > stableVH() * SKY.tallRatio;
+      s.el.classList.toggle('is-tall', s.tall);
+      const h = s.tall ? s.wrap.clientHeight : secH; // 長いセクションは画面1枚分だけ描く
       const dpr = Math.min(window.devicePixelRatio || 1, SKY.dprMax);
       s.w = w; s.h = h; s.dpr = dpr;
       const rnd = seeded(s.seed);
@@ -531,10 +537,11 @@
       const scale = (stableVH() + h) / SKY.refRange;
       s.layers.forEach((L) => {
         L.stars = [];
-        L.amp = L.base * scale;
+        // 長いセクション：画面に固定した星空を、手前の星ほど大きく（画面の高さの約1〜4割）上へ流す
+        L.amp = s.tall ? h * 0.8 * (1 - L.base / SKY.parallaxFar) : L.base * scale;
         L.canvas.style.setProperty('--amp', `${L.amp.toFixed(1)}px`);
       });
-      s.neb = SKY.nebulaShift * scale;
+      s.neb = s.tall ? h * 0.1 : SKY.nebulaShift * scale;
       s.el.style.setProperty('--neb', `${s.neb.toFixed(1)}px`); // 星雲・天の川の動く幅（CSS の skyNebula）
       // 星は動く幅の分だけ上下にはみ出した範囲にも置く（動いたときに端に空白を作らない）。
       // 星の数は見えている範囲の密度（上限 maxStars）を保つように、はみ出す範囲の分も足す
@@ -594,7 +601,7 @@
       if (!s.alloc) return;
       const { dpr } = s;
       const vh = stableVH();
-      const sky = s.el.getBoundingClientRect();
+      const sky = s.wrap.getBoundingClientRect();
       s.layers.forEach((L) => {
         const { ctx, amp } = L;
         const H = s.h + 2 * amp;
@@ -639,7 +646,7 @@
 
     // CSS 未対応ブラウザ：スクロール位置に合わせて、レイヤーと星雲を動かす
     const follow = (s) => {
-      const k = scrollPos(s);
+      const k = scrollPos(s) * (s.tall ? -1 : 1); // 画面に固定した星空は、ページと同じ向き（上）へ流す
       if (k === s.k) return;
       s.k = k;
       s.layers.forEach((L) => { L.canvas.style.transform = `translate3d(0, ${(-L.amp * k).toFixed(1)}px, 0)`; });

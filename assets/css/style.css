@@ -1210,6 +1210,10 @@ img.is-ph { animation: ph-pulse 1.6s ease-in-out infinite alternate; }
   mask-image: linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 .night-sky__layer { position: absolute; left: 0; top: calc(var(--amp) * -1); width: 100%; height: calc(100% + var(--amp) * 2); display: block; will-change: transform; }
+/* 縦に長いセクション（main.js が .is-tall を付ける）：星と星雲を画面1枚分の大きさで画面に固定し、セクションの形に切り抜く */
+.night-sky.is-tall { clip-path: inset(0); }
+.night-sky.is-tall .night-sky__stars { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; -webkit-mask-image: none; mask-image: none; }
+.night-sky.is-tall::before { position: fixed; }
 @keyframes nebulaBreath { from { opacity: .75; } to { opacity: 1; } }
 /* ヒーロー：写真の上に光を足すように重ねる（写真を暗くしない） */
 .hero__inner > .night-sky { z-index: 0; }
@@ -1229,6 +1233,9 @@ img.is-ph { animation: ph-pulse 1.6s ease-in-out infinite alternate; }
     animation-range: normal, var(--sky-s, 0px) var(--sky-e, 1000px);
   }
 }
+/* 画面に固定した星空（.is-tall）は、ページと同じ向き（上）へゆっくり流す */
+.night-sky.is-tall.is-tl .night-sky__layer { animation-direction: reverse; }
+.night-sky.is-tall.is-tl::before { animation-direction: alternate, reverse; }
 /* 下から入るとき上へ --amp → 抜けるとき下へ --amp：ページより遅れて流れる（遠くでゆっくり動いて見える） */
 @keyframes skyLayer { from { transform: translate3d(0, calc(var(--amp) * -1), 0); } to { transform: translate3d(0, var(--amp), 0); } }
 @keyframes skyNebula { from { translate: 0 calc(var(--neb, 60px) * -1); } to { translate: 0 var(--neb, 60px); } }
