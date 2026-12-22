@@ -1011,8 +1011,6 @@ body.is-drawer-open { overflow: hidden; }
 }
 
 /* お知らせ */
-.news-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 56px; align-items: start; }
-.news-side { display: flex; flex-direction: column; gap: 20px; position: sticky; top: calc(var(--header-h) + 24px); }
 .news-list { border-bottom: 1px solid var(--c-line); }
 .news-item {
   display: flex; gap: 12px 24px; align-items: baseline; flex-wrap: wrap;
@@ -1029,8 +1027,6 @@ body.is-drawer-open { overflow: hidden; }
 }
 .pager a[aria-current="page"] { background: var(--c-gold); color: var(--c-black); border-color: var(--c-gold); }
 @media (max-width: 900px) {
-  .news-layout { grid-template-columns: 1fr; gap: 32px; }
-  .news-side { position: static; }
   .news-item { padding: 18px 0; }
   .news-item time { font-size: 18px; min-width: 0; }
 }
@@ -1408,6 +1404,7 @@ html.loader-out .loader { opacity: 0; visibility: hidden; pointer-events: none; 
 /* ヘッダーのボタン（チケット・入会案内）もメニューと同じくゆっくり色が変わる */
 .site-header .btn { transition-duration: .5s; transition-timing-function: ease; }
 /* 中央寄せのボタン列（必要なときに .btn-row に付ける） */
+.btn-row--center { justify-content: center; }
 /* 右寄せのボタン列（TOPギャラリーの「ギャラリーページへ」など） */
 .btn-row--end { justify-content: flex-end; }
 

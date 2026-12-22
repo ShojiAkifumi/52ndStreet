@@ -62,15 +62,15 @@
 
 <!-- TODO: 更新頻度が高いためCMS化（WordPress・microCMS等）を要相談。現在は静的HTML -->
 <section class="section section--md section--tight-top has-stars"><div class="night-sky has-milky" aria-hidden="true"><div class="night-sky__milky"></div><canvas></canvas></div>
-  <div class="wrap news-layout">
-    <aside class="news-side" aria-label="絞り込み">
-      <div class="chip-list chip-list--tight" role="group" aria-label="カテゴリ" data-filter-group="news-list">
+  <div class="wrap stack-l">
+    <div class="toolbar">
+      <div class="chip-list chip-list--tight" role="group" aria-label="絞り込み" data-filter-group="news-list">
         <button type="button" class="chip-fill" data-filter="all" aria-pressed="true">すべて</button>
         <button type="button" class="chip" data-filter="closed" aria-pressed="false">休業・営業変更</button>
         <button type="button" class="chip" data-filter="event" aria-pressed="false">イベント</button>
         <button type="button" class="chip" data-filter="shop" aria-pressed="false">お店から</button>
       </div>
-    </aside>
+    </div>
     <div>
       <h2 class="visually-hidden" id="y2026">2026年のお知らせ</h2>
       <div class="news-list" id="news-list">

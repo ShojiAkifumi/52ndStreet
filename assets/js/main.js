@@ -138,7 +138,7 @@
       '.vision', '.access-dl', '.dress-img', // アクセスの住所・ビジョン（ビジョンの写真は .vision ごと）
       '.live-card', '.jz-card', '.menu-card', '.goods__item', '.gallery', '.photo-grid',
       '.box', '.plan', '.svc', '.steps > li', '.tbl', '.week', '.cmp-wrap', '.lines', '.row',
-      '.accordion', '.live-item', '.toolbar', '.news-item', '.pager', '.news-side',
+      '.accordion', '.live-item', '.toolbar', '.news-item', '.pager',
       '.sitemap__group', '.timeline > li', '.contact-links', '.form', '.cta-band',
       'main .grid > article', 'main .grid > a',
       'main #concept .link-arrow', // 「ちょっと気取った、」の「店名の由来を読む」（順番に出すため）
